@@ -397,12 +397,22 @@ void updateDisplay() {
 }
 
 void fetchData() {
-  if (WiFi.status() == WL_CONNECTED) {
-    HTTPClient http;
-    http.begin(NIGHTSCOUT_ENTRIES_URL);
-    if (http.GET() > 0) {
-      JsonDocument doc;
-      deserializeJson(doc, http.getString());
+  if (WiFi.status() != WL_CONNECTED)
+    return;
+
+  // Nightscout is HTTPS — must use WiFiClientSecure
+  WiFiClientSecure sc;
+  sc.setInsecure(); // skip cert validation (self-hosted instances often use
+                    // self-signed certs)
+  HTTPClient http;
+  http.begin(sc, NIGHTSCOUT_ENTRIES_URL);
+  http.setTimeout(10000);
+  int code = http.GET();
+  Serial.printf("Nightscout GET: %d\n", code);
+  if (code == 200) {
+    JsonDocument doc;
+    DeserializationError err = deserializeJson(doc, http.getStream());
+    if (!err) {
       historyCount = 0;
       for (JsonObject entry : doc.as<JsonArray>()) {
         if (historyCount < 12 && entry.containsKey("sgv") &&
@@ -414,9 +424,14 @@ void fetchData() {
           historyCount++;
         }
       }
+      if (historyCount > 0)
+        Serial.printf("Nightscout: %d readings, latest %.1f mmol\n",
+                      historyCount, history[0].mmol);
+    } else {
+      Serial.printf("Nightscout parse error: %s\n", err.c_str());
     }
-    http.end();
   }
+  http.end();
 }
 
 void fetchWeather() {
@@ -486,6 +501,23 @@ void setup() {
 }
 
 void loop() {
+  // WiFi watchdog: reconnect silently if dropped
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("WiFi lost — reconnecting...");
+    WiFi.disconnect();
+    WiFi.begin(SSID_NAME, SSID_PASSWORD);
+    // Wait up to 15 s for reconnect; skip fetch this cycle if it fails
+    for (int i = 0; i < 15 && WiFi.status() != WL_CONNECTED; i++)
+      delay(1000);
+    if (WiFi.status() == WL_CONNECTED)
+      Serial.println("WiFi reconnected");
+    else {
+      Serial.println("WiFi reconnect failed — retrying next cycle");
+      delay(1000);
+      return;
+    }
+  }
+
   unsigned long now = millis();
   bool up = false;
   if (now - lastFetchTime >= fetchInterval || lastFetchTime == 0) {

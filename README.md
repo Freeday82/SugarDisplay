@@ -1,5 +1,7 @@
 # SugarDisplay
 
+![Version](https://img.shields.io/badge/version-v1.1.0-blue)
+
 A real-time blood glucose monitor for the **LilyGo T-Display S3 Long** (ESP32-S3).  
 Fetches data from [Nightscout](https://nightscout.github.io/), displays your current glucose value, trend arrow, history graph, and a 3-day weather forecast — all on a sleek 640×180 landscape display.
 
@@ -32,11 +34,13 @@ Fetches data from [Nightscout](https://nightscout.github.io/), displays your cur
 ## Prerequisites
 
 ### Software
+
 - [Visual Studio Code](https://code.visualstudio.com/)
 - [PlatformIO IDE extension](https://platformio.org/install/ide?install=vscode) for VS Code
 - Git (optional, for cloning)
 
 ### Accounts / Services
+
 - A running [Nightscout](https://nightscout.github.io/) instance (self-hosted or cloud)
 - No weather API account needed — [Open-Meteo](https://open-meteo.com) is completely free
 
@@ -132,6 +136,7 @@ https://YOUR_SITE/api/v1/entries.json?count=12
 ```
 
 The display reads:
+
 - `sgv` — sensor glucose value (converts mg/dL → mmol/L automatically if >30)
 - `direction` — trend direction (`Flat`, `FortyFiveUp`, `FortyFiveDown`, `SingleUp`, `SingleDown`, etc.)
 
@@ -152,11 +157,13 @@ No Nightscout API token is required if your site is set to `AUTH_DEFAULT_ROLES=r
 ## Weather
 
 Weather is provided by [Open-Meteo](https://open-meteo.com):
+
 - ✅ 100% free, no account or API key required
 - ✅ Works worldwide — just set your latitude/longitude
 - ✅ Tiny response (~300 bytes), fast and reliable on ESP32
 
 Set your location in `secrets.h`:
+
 ```cpp
 #define WEATHER_LAT "51.5074"  // London, UK
 #define WEATHER_LON "-0.1278"
@@ -220,7 +227,7 @@ git remote add origin https://github.com/YOUR_USERNAME/SugarDisplay.git
 git push -u origin main
 ```
 
-3. Verify on GitHub that `include/secrets.h` is **not** listed in the files — only `secrets.h.example` should be there.
+1. Verify on GitHub that `include/secrets.h` is **not** listed in the files — only `secrets.h.example` should be there.
 
 ### Subsequent updates
 
